@@ -9,6 +9,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Unzip project
+        run: |
+          for z in *.zip; do unzip -q -o "$z"; done
+          ls
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -23,14 +27,16 @@ jobs:
           targets: aarch64-linux-android
       - name: Build tinyasr (Rust)
         continue-on-error: true
-        working-directory: app/src/main/cpp/tinyasr_rs
+        working-directory: NoteWidget/app/src/main/cpp/tinyasr_rs
         run: |
           cargo build --release --features c-api --target aarch64-linux-android
           mkdir -p ../tinyasr_lib/arm64-v8a
           cp target/aarch64-linux-android/release/libtinyasr.a ../tinyasr_lib/arm64-v8a/
+          ls -la ../tinyasr_lib/arm64-v8a/
       - name: Build debug APK
+        working-directory: NoteWidget
         run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: NoteWidget-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: NoteWidget/app/build/outputs/apk/debug/app-debug.apk
